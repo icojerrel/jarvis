@@ -544,8 +544,13 @@ export function checkLink(url) {
   return verdict(SAFE);
 }
 
-/** A yes from the user, typed or spoken. */
-export const isYes = (text) => /^\s*(y|yes|yeah|yep|yup|ok|okay|sure|go|go ahead|do it|run it|allow|confirm)\b/i.test(String(text ?? ''));
+/** A clear yes from the user, typed or spoken. Match the entire answer, not its first word:
+ *  'yes, but wait' and a question are not approval. Keep the existing button ('yes') and English
+ *  answers working, and recognize explicit Dutch confirmations without guessing at intent. */
+export function isYes(text) {
+  const answer = String(text ?? '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!]+$/, '').trim();
+  return /^(?:y|yes|yeah|yep|yup|ok|okay|sure|go|go ahead|do it|run it|allow|confirm|yes,? (?:please|go ahead|do it|run it)|(?:ok|okay),? go ahead|ja|ja,? (?:graag|hoor|akkoord|doe maar|ga je gang)|akkoord(?:,? ga verder)?|doe maar|ga je gang|toestaan|bevestig)$/.test(answer);
+}
 
 // ---------- drawing on screen ----------
 
