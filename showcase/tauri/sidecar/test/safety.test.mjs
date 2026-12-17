@@ -107,6 +107,14 @@ assert.equal(failures.length, 0, `\n${failures.join('\n')}`);
 for (const y of ['y', 'yes', 'Yes please', 'yeah', 'ok', 'go ahead', 'do it']) assert.ok(isYes(y), `"${y}" is a yes`);
 for (const n of ['no', 'nope', '', 'wait', 'why', 'cancel', 'nah', null]) assert.ok(!isYes(n), `"${n}" is not a yes`);
 
+// Voice or typed confirmations must be affirmative as a whole; Dutch is a first-class confirmation language.
+for (const y of ['Ja', 'ja graag', 'Ja, graag!', 'akkoord', 'doe maar', 'ga je gang', 'Ja, akkoord.', 'Akkoord, ga verder', 'Yes, please!', 'Allow', 'Yes, go ahead']) {
+  assert.ok(isYes(y), `clear approval: ${JSON.stringify(y)}`);
+}
+for (const n of ['nee', 'wacht even', 'ja maar wacht', 'ja, niet doen', 'akkoord?', 'Ja?', 'Yes, but do not proceed', "Okay, don't do it", 'Confirm?', 'yes, wait', 'yes please do not', 'allow only if safe', 'go back', 'yes or no']) {
+  assert.ok(!isYes(n), `not unconditional approval: ${JSON.stringify(n)}`);
+}
+
 assert.deepEqual(splitCommand('a | b && c; d').map((p) => [p.text, !!p.pipeIn]), [['a', false], ['b', true], ['c', false], ['d', false]]);
 assert.deepEqual(splitCommand('echo "a | b"').map((p) => p.text), ['echo "a | b"'], 'quoted pipes are text');
 assert.equal(splitCommand('echo "open'), null, 'unbalanced quotes');
